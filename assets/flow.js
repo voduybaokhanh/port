@@ -1,17 +1,15 @@
-// Draws and plays the project flow diagrams. Content lives in projects-data.js; this file only renders it.
+// Draws and plays flow diagrams. Content lives in projects-data.js; this file only renders it.
+// One engine, two users: the Projects section (picker + notice + GitHub link) and the Systems tabs (stage only).
 (() => {
   'use strict';
   const D = window.PROJECTS_DATA;
-  const root = document.getElementById('proj-root');
-  if (!D || !root) return;
+  if (!D) return;
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const BOX_W = 120, BOX_H = 44;       // node box inside the 800x320 viewBox
+  const BOX_W = 120, BOX_H = 44;       // node box inside the 800-wide viewBox
   const DWELL = 3200, TRAVEL = 900;    // ms a step stays on screen / the packet takes to cross an edge
   const RX = { client: 22, svc: 8, db: 8, queue: 4, cloud: 14 };
-  const state = { p: 0, i: 0, playing: !reduceMotion, visible: false };
-  let timer = 0, raf = 0, ui = null;
 
   const lang = () => (document.documentElement.lang === 'vi' ? 'vi' : 'en');
   const tr = (v) => (typeof v === 'string' ? v : v[lang()] || v.en);
@@ -27,6 +25,12 @@
   };
   const h = make(null);
   const s = make(SVG_NS);
+
+  // Arrowheads are defined once for the whole page: a marker id repeated per svg would break inside hidden tabs.
+  const marker = (id, cls) => s('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' },
+    s('path', { d: 'M0 0L10 5L0 10z', class: cls }));
+  document.body.append(s('svg', { width: 0, height: 0, style: 'position:absolute', 'aria-hidden': 'true' },
+    s('defs', {}, marker('ah', 'ah'), marker('ahOn', 'ah ah--on'))));
 
   // Point on node a's border facing node b, so arrows start and stop at the box edge, not its centre.
   const clip = (a, b) => {
@@ -44,22 +48,17 @@
     return [{ x: p0.x + ox, y: p0.y + oy }, { x: p1.x + ox, y: p1.y + oy }];
   };
 
-  const build = (restoreFocus) => {
-    cancelAnimationFrame(raf);
-    clearTimeout(timer);
-    const p = D.projects[state.p];
+  /* One diagram: svg + controls + caption. `st` = { i, playing } survives rebuilds (language switch, tab change). */
+  const makeStage = (p, st) => {
     const u = D.ui[lang()];
     const total = p.steps.length;
     const byId = Object.fromEntries(p.nodes.map((n) => [n.id, n]));
+    let timer = 0, raf = 0, visible = false;
 
-    /* ----- svg ----- */
     // Crop the 800-wide canvas to the nodes actually used, so short diagrams do not float in empty space.
     const top = Math.min(...p.nodes.map((n) => n.y)) - BOX_H / 2 - 28;
     const bottom = Math.max(...p.nodes.map((n) => n.y)) + BOX_H / 2 + 28;
     const svg = s('svg', { viewBox: `0 ${top} 800 ${bottom - top}`, class: 'stage__svg', role: 'img', 'aria-label': tr(p.alt) });
-    const marker = (id, cls) => s('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' },
-      s('path', { d: 'M0 0L10 5L0 10z', class: cls }));
-    svg.append(s('defs', {}, marker('ah', 'ah'), marker('ahOn', 'ah ah--on')));
 
     const pairs = new Set(p.steps.filter((t) => t.from !== t.to).map((t) => `${t.from}>${t.to}`));
     const edges = {};
@@ -70,7 +69,6 @@
       edges[key] = { line, a, b };
       svg.append(line);
     }
-
     const nodes = {};
     for (const n of p.nodes) {
       const g = s('g', { class: `n k-${n.kind}` },
@@ -83,55 +81,54 @@
     const packet = s('circle', { class: 'packet', r: 6, cx: p.nodes[0].x, cy: p.nodes[0].y });
     svg.append(packet);
 
-    /* ----- controls + caption ----- */
     const counter = h('span', { class: 'ctl__count' });
     const cap = h('span', { class: 'stage__text' });
+    const caption = h('p', { class: 'stage__cap' }, cap);
     const dots = p.steps.map((_, k) => h('button', {
       type: 'button', class: 'dot', 'aria-label': `${u.step} ${k + 1}`,
       onclick: () => { pause(); apply(k, true); },
     }));
     const playBtn = h('button', { type: 'button', class: 'ctl__btn', onclick: () => togglePlay() });
-    const prevBtn = h('button', { type: 'button', class: 'ctl__btn', 'aria-label': u.prev, onclick: () => { pause(); apply((state.i - 1 + total) % total, true); } }, '‹');
-    const nextBtn = h('button', { type: 'button', class: 'ctl__btn', 'aria-label': u.next, onclick: () => { pause(); apply((state.i + 1) % total, true); } }, '›');
-    const caption = h('p', { class: 'stage__cap' }, cap);
+    const prevBtn = h('button', { type: 'button', class: 'ctl__btn', 'aria-label': u.prev, onclick: () => { pause(); apply((st.i - 1 + total) % total, true); } }, '‹');
+    const nextBtn = h('button', { type: 'button', class: 'ctl__btn', 'aria-label': u.next, onclick: () => { pause(); apply((st.i + 1) % total, true); } }, '›');
 
     const setPlayUi = () => {
-      playBtn.textContent = state.playing ? '❚❚' : '▶';
-      playBtn.setAttribute('aria-label', state.playing ? u.pause : u.play);
-      caption.setAttribute('aria-live', state.playing ? 'off' : 'polite');  // auto-advancing text must not chatter at screen readers
+      playBtn.textContent = st.playing ? '❚❚' : '▶';
+      playBtn.setAttribute('aria-label', st.playing ? u.pause : u.play);
+      caption.setAttribute('aria-live', st.playing ? 'off' : 'polite');  // auto-advancing text must not chatter at screen readers
     };
     const schedule = () => {
       clearTimeout(timer);
-      if (!state.playing || !state.visible) return;
-      timer = setTimeout(() => { apply((state.i + 1) % total, true); schedule(); }, DWELL);
+      if (!st.playing || !visible) return;
+      timer = setTimeout(() => { apply((st.i + 1) % total, true); schedule(); }, DWELL);
     };
-    const pause = () => { state.playing = false; clearTimeout(timer); setPlayUi(); };
+    const pause = () => { st.playing = false; clearTimeout(timer); setPlayUi(); };
     const togglePlay = () => {
-      state.playing = !state.playing;
+      st.playing = !st.playing;
       setPlayUi();
-      if (state.playing) { apply((state.i + 1) % total, true); schedule(); } else clearTimeout(timer);
+      if (st.playing) { apply((st.i + 1) % total, true); schedule(); } else clearTimeout(timer);
     };
 
-    /* ----- one step: light the source, send the packet, light the target ----- */
+    // One step: light the source, send the packet, light the target.
     const apply = (idx, animate) => {
       cancelAnimationFrame(raf);
-      state.i = idx;
-      const st = p.steps[idx];
+      st.i = idx;
+      const step = p.steps[idx];
       Object.values(edges).forEach((e) => e.line.classList.remove('on'));
       Object.values(nodes).forEach((n) => n.classList.remove('on'));
-      nodes[st.from].classList.add('on');
+      nodes[step.from].classList.add('on');
 
-      if (st.from === st.to) {
+      if (step.from === step.to) {
         packet.style.opacity = 0;
-        const ring = nodes[st.from].querySelector('.ring');
+        const ring = nodes[step.from].querySelector('.ring');
         ring.classList.remove('go');
         void ring.getBoundingClientRect();  // reflow so the CSS animation restarts
         ring.classList.add('go');
       } else {
-        const e = edges[`${st.from}>${st.to}`];
+        const e = edges[`${step.from}>${step.to}`];
         e.line.classList.add('on');
         packet.style.opacity = 1;
-        const arrive = () => { packet.setAttribute('cx', e.b.x); packet.setAttribute('cy', e.b.y); nodes[st.to].classList.add('on'); };
+        const arrive = () => { packet.setAttribute('cx', e.b.x); packet.setAttribute('cy', e.b.y); nodes[step.to].classList.add('on'); };
         if (animate && !reduceMotion) {
           const t0 = performance.now();
           const tick = (now) => {
@@ -146,42 +143,70 @@
         } else arrive();
       }
       counter.textContent = `${idx + 1} / ${total}`;
-      cap.textContent = tr(st);
+      cap.textContent = tr(step);
       dots.forEach((d, k) => (k === idx ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current')));
     };
 
-    /* ----- page ----- */
-    const navBtns = D.projects.map((q, k) => h('button', {
-      type: 'button', class: 'proj__btn', 'aria-pressed': String(k === state.p),
-      onclick: () => { state.p = k; state.i = 0; build(true); },
-    }, h('span', { class: 'proj__name' }, q.name), h('span', { class: 'proj__tag' }, tr(q.title))));
-
-    const main = h('article', { class: 'proj__main' },
-      h('h3', {}, tr(p.title)),
-      h('p', { class: 'panel__lede' }, tr(p.lede)),
-      h('div', { class: 'stage' },
-        h('div', { class: 'stage__scroll' }, svg),
-        h('div', { class: 'ctl' }, prevBtn, playBtn, nextBtn, h('div', { class: 'dots' }, ...dots), counter),
-        caption),
-      h('div', { class: 'notice' }, h('b', {}, u.notice), h('p', {}, tr(p.notice))),
-      h('div', { class: 'proj__foot' },
-        h('ul', { class: 'tags' }, ...p.stack.map((t) => h('li', {}, t))),
-        h('a', { class: 'btn', href: `https://github.com/voduybaokhanh/${p.repo}`, rel: 'noopener' }, `${u.github} →`)));
-
-    root.replaceChildren(h('div', { class: 'proj__nav', role: 'group', 'aria-label': u.pick }, ...navBtns), main);
+    const el = h('div', { class: 'stage' },
+      h('div', { class: 'stage__scroll' }, svg),
+      h('div', { class: 'ctl' }, prevBtn, playBtn, nextBtn, h('div', { class: 'dots' }, ...dots), counter),
+      caption);
     setPlayUi();
-    apply(Math.min(state.i, total - 1), false);
-    ui = { schedule };
-    schedule();
-    if (restoreFocus) navBtns[state.p].focus();
+    apply(Math.min(st.i, total - 1), false);
+
+    // Autoplay only while the stage is on screen (a hidden tab never intersects, so it stays still).
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }, { threshold: 0.25 });
+    io.observe(el);
+    const destroy = () => { cancelAnimationFrame(raf); clearTimeout(timer); io.disconnect(); };
+    return { el, destroy };
   };
 
-  // Autoplay only while the stage is on screen.
-  new IntersectionObserver(([e]) => {
-    state.visible = e.isIntersecting;
-    if (ui) ui.schedule();
-  }, { threshold: 0.25 }).observe(root);
+  /* ----- Projects section ----- */
+  const root = document.getElementById('proj-root');
+  if (root) {
+    const state = { p: 0, i: 0, playing: !reduceMotion };
+    let stage = null;
+    const buildProjects = (restoreFocus) => {
+      stage?.destroy();
+      const p = D.projects[state.p];
+      const u = D.ui[lang()];
+      stage = makeStage(p, state);
+      const navBtns = D.projects.map((q, k) => h('button', {
+        type: 'button', class: 'proj__btn', 'aria-pressed': String(k === state.p),
+        onclick: () => { state.p = k; state.i = 0; buildProjects(true); },
+      }, h('span', { class: 'proj__name' }, q.name), h('span', { class: 'proj__tag' }, tr(q.title))));
+      const main = h('article', { class: 'proj__main' },
+        h('h3', {}, tr(p.title)),
+        h('p', { class: 'panel__lede' }, tr(p.lede)),
+        stage.el,
+        h('div', { class: 'notice' }, h('b', {}, u.notice), h('p', {}, tr(p.notice))),
+        h('div', { class: 'proj__foot' },
+          h('ul', { class: 'tags' }, ...p.stack.map((t) => h('li', {}, t))),
+          h('a', { class: 'btn', href: `https://github.com/voduybaokhanh/${p.repo}`, rel: 'noopener' }, `${u.github} →`)));
+      root.replaceChildren(h('div', { class: 'proj__nav', role: 'group', 'aria-label': u.pick }, ...navBtns), main);
+      if (restoreFocus) navBtns[state.p].focus();
+    };
+    document.addEventListener('langchange', () => buildProjects(false));
+    buildProjects(false);
+  }
 
-  document.addEventListener('langchange', () => build(false));
-  build(false);
+  /* ----- Systems tabs: every [data-sys] holds the stage for D.systems[key] ----- */
+  const sysRoots = [...document.querySelectorAll('[data-sys]')];
+  if (sysRoots.length && D.systems) {
+    const sysState = {};
+    const live = new Map();
+    const buildSystems = () => {
+      for (const r of sysRoots) {
+        const key = r.dataset.sys;
+        if (!D.systems[key]) { console.warn('flow: no systems data for', key); continue; }
+        live.get(key)?.destroy();
+        const st = (sysState[key] ||= { i: 0, playing: !reduceMotion });
+        const stage = makeStage(D.systems[key], st);
+        live.set(key, stage);
+        r.replaceChildren(stage.el);
+      }
+    };
+    document.addEventListener('langchange', buildSystems);
+    buildSystems();
+  }
 })();

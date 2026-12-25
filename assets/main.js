@@ -6,7 +6,7 @@
 
   /* ---------- Language (EN source in HTML, VI from assets/vi.js) ---------- */
   const VI = window.I18N_VI;
-  const TEXT_SEL = 'h2,h3,p,dt,dd,.skip,.tab__name,.tab__meta,.flow li,.tags li,.rows span,.role,time,.btn,.nav__links a,.facts p,.contact__links span,.foot a,.stackgrid dd,.projects__more a';
+  const TEXT_SEL = 'h2,h3,p,dt,dd,.skip,.tab__name,.tab__meta,.tags li,.rows span,.role,time,.btn,.nav__links a,.facts p,.contact__links span,.foot a,.stackgrid dd,.projects__more a';
   const i18nText = [];   // [element, englishHTML, vietnameseHTML]
   const i18nAria = [];   // [element, englishLabel, vietnameseLabel]
   const missing = [];

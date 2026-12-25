@@ -125,10 +125,7 @@ FORM: Experience mode, single scroll page, tabbed case studies, no build step.
           <article class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat">
             <h3>Customers type in bursts. The bot answers once.</h3>
             <p class="panel__lede">A three-stage multi-agent assistant on Zalo OA that quotes real prices from the database, routes VAT and warranty, and steps aside the moment a human joins.</p>
-            <ol class="flow" style="--n:8" aria-label="Message flow">
-              <li style="--i:0">Zalo webhook</li><li style="--i:1">Dedupe</li><li style="--i:2">Lock + JSONB buffer</li><li style="--i:3">Grace wait</li>
-              <li style="--i:4">Merge text</li><li style="--i:5">Classify intent</li><li style="--i:6">Agent A · B · C</li><li style="--i:7">Reply or hand off</li>
-            </ol>
+            <div class="sysflow" data-sys="chat" data-i18n-own></div>
             <dl class="story">
               <div><dt>Problem</dt><dd>Webhooks fire per message. Four short texts meant four parallel runs, four LLM bills, and answers that talked over each other.</dd></div>
               <div><dt>Mechanism</dt><dd>A PostgreSQL row is the distributed lock. Messages that arrive while it is held go into a JSONB buffer, merge after a quiet period, and reach the model once. Agent A finds the need, B quotes from live DB tools, C closes the order. A <code>[STAGE:x]</code> marker moves the conversation between them.</dd></div>
@@ -141,10 +138,7 @@ FORM: Experience mode, single scroll page, tabbed case studies, no build step.
           <article class="panel" role="tabpanel" id="panel-orders" aria-labelledby="tab-orders" hidden>
             <h3>One order, one alert. Even when the webhook fires three times.</h3>
             <p class="panel__lede">Orders from Shopee, TikTok Shop, Lazada and the web storefront land in one event-driven router that tells the warehouse what to pack and when.</p>
-            <ol class="flow" style="--n:7" aria-label="Order flow">
-              <li style="--i:0">Sapo webhook</li><li style="--i:1">Express order?</li><li style="--i:2">INSERT … ON CONFLICT</li><li style="--i:3">Working hours?</li>
-              <li style="--i:4">Lark card now</li><li style="--i:5">Or night queue</li><li style="--i:6">08:00 digest</li>
-            </ol>
+            <div class="sysflow" data-sys="orders" data-i18n-own></div>
             <dl class="story">
               <div><dt>Problem</dt><dd>Providers retry webhooks, delete them without warning, and an order can turn into an express order after the first alert went out.</dd></div>
               <div><dt>Mechanism</dt><dd><code>ON CONFLICT DO NOTHING RETURNING</code> makes alerts idempotent at the database. The Lark card id is stored, so a normal order that becomes express is edited in place into a red alert instead of spawning a second message. Every 6 hours the workflow audits Sapo webhooks and re-registers missing ones; every 10 minutes it reconciles web orders against the ERP.</dd></div>
@@ -157,10 +151,7 @@ FORM: Experience mode, single scroll page, tabbed case studies, no build step.
           <article class="panel" role="tabpanel" id="panel-etl" aria-labelledby="tab-etl" hidden>
             <h3>The bot never sees an empty table.</h3>
             <p class="panel__lede">Sales edit prices in Google Sheets all day. The chatbot reads them from PostgreSQL. Between the two sits a Blue/Green swap.</p>
-            <ol class="flow" style="--n:6" aria-label="ETL flow">
-              <li style="--i:0">Read 8 sheets</li><li style="--i:1">Normalise + slug</li><li style="--i:2">Load stage tables</li><li style="--i:3">Assert rows &gt; 0</li>
-              <li style="--i:4">Atomic swap</li><li style="--i:5">Live, 0 s gap</li>
-            </ol>
+            <div class="sysflow" data-sys="etl" data-i18n-own></div>
             <dl class="story">
               <div><dt>Problem</dt><dd>DELETE then INSERT on the live table leaves a window where a failed sheet read means an empty catalogue and a chatbot that lies.</dd></div>
               <div><dt>Mechanism</dt><dd>Data loads into <code>products_stage</code> and <code>lap_may_stage</code>. An assertion raises an exception if a stage table is empty, which rolls the transaction back. Only then do the tables swap atomically.</dd></div>
@@ -173,10 +164,7 @@ FORM: Experience mode, single scroll page, tabbed case studies, no build step.
           <article class="panel" role="tabpanel" id="panel-infra" aria-labelledby="tab-infra" hidden>
             <h3>A cron server that wakes itself up and catches up.</h3>
             <p class="panel__lede">Four times a day a Dockerised chain moves data from Sapo to Google Sheets, Zalo and Shopee. If the machine slept or the clock drifted, it notices and runs what it missed.</p>
-            <ol class="flow" style="--n:7" aria-label="Sync chain">
-              <li style="--i:0">Ofelia cron</li><li style="--i:1">Sapo export</li><li style="--i:2">Google Sheets</li><li style="--i:3">Price calc</li>
-              <li style="--i:4">Zalo sheets</li><li style="--i:5">Shopee sync</li><li style="--i:6">Push to backup host</li>
-            </ol>
+            <div class="sysflow" data-sys="infra" data-i18n-own></div>
             <dl class="story">
               <div><dt>Problem</dt><dd>Cron in Docker only runs when Docker is up, and Docker only runs when someone is logged in. WSL clocks drift while a machine idles and jobs fire late.</dd></div>
               <div><dt>Mechanism</dt><dd>Auto-login, active hours and sleep schedules keep the host awake. A WSL time-sync task runs every 15 minutes. A catch-up script re-triggers missed jobs. A failed step stops the chain but still ships finished files. OliveTin gives staff a one-click dashboard; Cloudflare Tunnel exposes internal tools safely.</dd></div>
@@ -189,10 +177,7 @@ FORM: Experience mode, single scroll page, tabbed case studies, no build step.
           <article class="panel" role="tabpanel" id="panel-rag" aria-labelledby="tab-rag" hidden>
             <h3>An internal assistant that cannot leak what you may not read.</h3>
             <p class="panel__lede">An Obsidian-style knowledge base with a RAG assistant. Answers cite their sources, and permissions are enforced before retrieval, not after.</p>
-            <ol class="flow" style="--n:6" aria-label="Retrieval flow">
-              <li style="--i:0">Expand query (6 turns)</li><li style="--i:1">Vector 1024-d</li><li style="--i:2">Full-text unaccent</li><li style="--i:3">RRF merge</li>
-              <li style="--i:4">bge-reranker top 6</li><li style="--i:5">Cited answer</li>
-            </ol>
+            <div class="sysflow" data-sys="rag" data-i18n-own></div>
             <dl class="story">
               <div><dt>Problem</dt><dd>Hybrid search finds the right document, including ones the asker must never see.</dd></div>
               <div><dt>Mechanism</dt><dd>Folder RBAC and ACL on PostgreSQL <code>ltree</code> with inheritance, DENY-first, personal rules over department rules. Restricted documents vanish from the tree and from retrieval. Clicking a citation opens the source with the cited passage highlighted.</dd></div>

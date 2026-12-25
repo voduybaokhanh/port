@@ -30,6 +30,8 @@ flowchart LR
 
 Mỗi bước trong `projects-data.js` lấy từ sơ đồ trong README của chính repo đó, chỉ vẽ cái repo thật sự làm.
 
+Cùng engine này vẽ luôn 5 tab "Systems": mỗi `<div data-sys="chat|orders|etl|infra|rag">` trong `index.html` lấy dữ liệu từ `PROJECTS_DATA.systems[<key>]`, chữ trong đó chỉ nhắc lại nội dung panel case study cùng tab.
+
 Nội dung gốc (tiếng Anh) nằm trong `index.html`; `assets/vi.js` giữ bản dịch tiếng Việt, khóa là đúng `innerHTML` tiếng Anh của phần tử. Riêng khu Dự án tự dịch trong `projects-data.js` (vùng `data-i18n-own`). `assets/main.js` lo hành vi: đồ thị canvas, log mẫu, tab, hiệu ứng cuộn, nút đổi ngôn ngữ EN/VI (phát sự kiện `langchange` để `flow.js` vẽ lại).
 
 ## Chạy local
@@ -40,7 +42,7 @@ python -m http.server 8765   # rồi mở http://localhost:8765
 
 ## Sửa nội dung
 
-- Case study / công cụ / kinh nghiệm: sửa trong `index.html`, rồi sửa khóa tương ứng trong `assets/vi.js` (đổi chữ tiếng Anh mà không đổi khóa thì bản VI mất dịch, console cảnh báo `i18n: no Vietnamese entry`).
+- Case study / công cụ / kinh nghiệm: sửa trong `index.html`, rồi sửa khóa tương ứng trong `assets/vi.js` (riêng luồng animation của case study nằm ở `PROJECTS_DATA.systems`) (đổi chữ tiếng Anh mà không đổi khóa thì bản VI mất dịch, console cảnh báo `i18n: no Vietnamese entry`).
 - Màu, font, khoảng cách: biến CSS ở đầu `assets/styles.css`.
 - Node và cạnh của đồ thị hero: hằng `NODES`, `EDGES` đầu `assets/main.js`.
 - Run-log ở hero là dữ liệu minh hoạ (có ghi chú "illustrative" trên trang), không phải log thật.
