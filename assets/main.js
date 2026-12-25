@@ -6,13 +6,13 @@
 
   /* ---------- Language (EN source in HTML, VI from assets/vi.js) ---------- */
   const VI = window.I18N_VI;
-  const TEXT_SEL = 'h2,h3,p,dt,dd,.skip,.tab__name,.tab__meta,.flow li,.tags li,.rows span,.repolist span,.role,time,.btn,.nav__links a,.facts p,.contact__links span,.foot a,.stackgrid dd,.repos__more a';
+  const TEXT_SEL = 'h2,h3,p,dt,dd,.skip,.tab__name,.tab__meta,.flow li,.tags li,.rows span,.role,time,.btn,.nav__links a,.facts p,.contact__links span,.foot a,.stackgrid dd,.projects__more a';
   const i18nText = [];   // [element, englishHTML, vietnameseHTML]
   const i18nAria = [];   // [element, englishLabel, vietnameseLabel]
   const missing = [];
   if (VI) {
     document.querySelectorAll(TEXT_SEL).forEach((el) => {
-      if (el.closest('#runlog')) return;
+      if (el.closest('#runlog, [data-i18n-own]')) return;  // flow.js owns its own bilingual text
       // skip containers: only translate elements that hold text, not block children
       if ([...el.children].some((c) => /^(DIV|P|UL|OL|H\d|DL|ARTICLE|SECTION)$/.test(c.tagName))) return;
       const en = el.innerHTML.trim();
@@ -34,6 +34,7 @@
     i18nAria.forEach(([el, en, v]) => el.setAttribute('aria-label', vi ? v : en));
     document.title = vi ? VI.meta.title : enMeta.title;
     if (metaDesc) metaDesc.content = vi ? VI.meta.description : enMeta.description;
+    document.dispatchEvent(new CustomEvent('langchange'));
     try { localStorage.setItem('lang', vi ? 'vi' : 'en'); } catch (e) { /* private mode: language just won't persist */ }
   };
   let saved = null;
@@ -196,7 +197,7 @@
   });
 
   /* ---------- Scroll reveal ---------- */
-  const targets = document.querySelectorAll('.section-head, .facts p, .rows li, .repolist li, .timeline li, .stackgrid > div, .systems__body, .contact .wrap');
+  const targets = document.querySelectorAll('.section-head, .facts p, .rows li, .proj, .timeline li, .stackgrid > div, .systems__body, .contact .wrap');
   targets.forEach((el) => el.classList.add('reveal'));
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }

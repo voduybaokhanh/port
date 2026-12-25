@@ -26,10 +26,12 @@ FORM: Experience mode, single scroll page, tabbed case studies, no build step.
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
   <script src="assets/vi.js" defer></script>
+  <script src="assets/projects-data.js" defer></script>
+  <script src="assets/flow.js" defer></script>
   <script src="assets/main.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#systems">Skip to case studies</a>
+  <a class="skip" href="#projects">Skip to projects</a>
 
   <header class="nav" id="top">
     <a class="nav__logo" href="#top" aria-label="Vo Duy Bao Khanh, back to top">
@@ -37,6 +39,7 @@ FORM: Experience mode, single scroll page, tabbed case studies, no build step.
       <span>Khanh</span>
     </a>
     <nav class="nav__links" aria-label="Sections">
+      <a href="#projects">Projects</a>
       <a href="#systems">Systems</a>
       <a href="#tools">Tools</a>
       <a href="#experience">Experience</a>
@@ -57,7 +60,8 @@ FORM: Experience mode, single scroll page, tabbed case studies, no build step.
         <h1 id="hero-title">Vo Duy<br>Bao Khanh</h1>
         <p class="hero__lede">I build automation that keeps working while everyone sleeps: 29 production workflows, multi-agent chatbots, and the plumbing that makes them safe to trust.</p>
         <div class="hero__cta">
-          <a class="btn" href="#systems">See the systems</a>
+          <a class="btn" href="#projects">See projects</a>
+          <a class="btn btn--ghost" href="#systems">See the systems</a>
           <a class="btn btn--ghost" href="https://github.com/voduybaokhanh" rel="noopener">GitHub</a>
         </div>
       </div>
@@ -77,6 +81,17 @@ FORM: Experience mode, single scroll page, tabbed case studies, no build step.
       <p><strong>29</strong> active n8n workflows, 500+ nodes</p>
       <p><strong>500+</strong> customer messages a day handled by AI agents</p>
       <p><strong>~60%</strong> LLM token cost cut by debouncing</p>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="projects wrap" id="projects" aria-labelledby="projects-title">
+      <header class="section-head">
+        <h2 id="projects-title">Open-source projects</h2>
+        <p>Watch how each one works before you open the code. Pick a project, press play, then follow the link to the repository.</p>
+      </header>
+      <div class="proj" id="proj-root" data-i18n-own></div>
+      <noscript><p>Animations need JavaScript. Repositories: <a href="https://github.com/voduybaokhanh?tab=repositories" rel="noopener">github.com/voduybaokhanh</a></p></noscript>
+      <p class="projects__more"><a href="https://github.com/voduybaokhanh?tab=repositories" rel="noopener">All repositories →</a></p>
     </section>
 
     <!-- SYSTEMS -->
@@ -205,23 +220,6 @@ FORM: Experience mode, single scroll page, tabbed case studies, no build step.
         <li><h3>Quote PDF daemon</h3><p>Polls Lark every 20 s, renders the quotation and handover PDFs, and attaches them back to the record.</p><span>Python · WeasyPrint · Lark API</span></li>
         <li><h3>AI product search &amp; warranty lookup</h3><p>Gemini-powered storefront search and a rate-limited, data-masking warranty proxy for navatek.vn and navastore.vn.</p><span>PHP · Sapo V2 · Gemini</span></li>
       </ul>
-    </section>
-
-    <!-- OPEN SOURCE -->
-    <section class="repos wrap" aria-labelledby="repos-title">
-      <header class="section-head">
-        <h2 id="repos-title">Public on GitHub</h2>
-        <p>The production systems above are private. These are open.</p>
-      </header>
-      <ul class="repolist">
-        <li><a href="https://github.com/voduybaokhanh/unified-customer-platform" rel="noopener"><b>unified-customer-platform</b><span>CRM, real-time live chat and help-desk ticketing behind modular JWT + RBAC REST APIs.</span><i>TypeScript</i></a></li>
-        <li><a href="https://github.com/voduybaokhanh/booking_concurrency" rel="noopener"><b>booking_concurrency</b><span>Booking engine that prevents overbooking under load with transactions and application-level locking.</span><i>TypeScript</i></a></li>
-        <li><a href="https://github.com/voduybaokhanh/go-job-queue" rel="noopener"><b>go-job-queue</b><span>Job queue in Go.</span><i>Go</i></a></li>
-        <li><a href="https://github.com/voduybaokhanh/fnb-inventory-system" rel="noopener"><b>fnb-inventory-system</b><span>F&amp;B warehouse inventory system.</span><i>TypeScript</i></a></li>
-        <li><a href="https://github.com/voduybaokhanh/pikeball" rel="noopener"><b>pikeball</b><span>Pickleball court booking.</span><i>TypeScript</i></a></li>
-        <li><a href="https://github.com/voduybaokhanh/go-url-shortener" rel="noopener"><b>go-url-shortener</b><span>URL shortener in Go.</span><i>Go</i></a></li>
-      </ul>
-      <p class="repos__more"><a href="https://github.com/voduybaokhanh?tab=repositories" rel="noopener">All repositories →</a></p>
     </section>
 
     <!-- EXPERIENCE -->
