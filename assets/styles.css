@@ -1,24 +1,24 @@
 /* ===== Tokens ===== */
 :root {
   color-scheme: dark;
-  --ink: #0b0c10;
-  --ink-2: #12141b;
-  --ink-3: #1a1d26;
-  --line: #262a35;
-  --bone: #ece9e1;
-  --mute: #a0a3ae;
-  --signal: #ff5a36;
-  --signal-deep: #e8431f;
-  --on-signal: #170602;
-  --ok: #8fd694;
+  --ink: #0a0e14;
+  --ink-2: #111823;
+  --ink-3: #182131;
+  --line: #223044;
+  --bone: #e8eef6;
+  --mute: #97a6bb;
+  --signal: #4da3ff;
+  --signal-deep: #2f86e6;
+  --on-signal: #04101f;
+  --ok: #4ade80;
 
-  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 
   --gutter: clamp(16px, 4vw, 48px);
   --maxw: 1240px;
-  --radius: 10px;
+  --radius: 12px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --nav-h: 64px;
 }
@@ -30,7 +30,7 @@ body {
   margin: 0;
   background: var(--ink);
   color: var(--bone);
-  font: 400 1.0625rem/1.6 var(--font-body);
+  font: 400 1rem/1.65 var(--font-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -88,7 +88,7 @@ html[lang="en"] .lang [data-l="en"], html[lang="vi"] .lang [data-l="vi"] { backg
 /* ===== Hero ===== */
 .hero {
   position: relative; isolation: isolate; overflow: hidden;
-  min-height: 100svh; padding-top: calc(var(--nav-h) + 40px);
+  min-height: min(92svh, 860px); padding-top: calc(var(--nav-h) + 40px);
   display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
   border-bottom: 1px solid var(--line);
 }
@@ -99,8 +99,8 @@ html[lang="en"] .lang [data-l="en"], html[lang="vi"] .lang [data-l="vi"] { backg
 }
 .hero__copy { display: grid; gap: 24px; max-width: calc(var(--maxw)); align-content: center; flex: 1; }
 .hero__copy > * { max-width: 36rem; }
-.hero__copy > .hero__role { max-width: 44rem; font: 500 0.875rem var(--font-mono); color: var(--signal); letter-spacing: 0.02em; }
-.hero h1 { font-size: clamp(3.25rem, 10vw, 6rem); font-weight: 800; letter-spacing: -0.035em; max-width: none; }
+.hero__copy > .hero__role { max-width: 36rem; font: 500 0.875rem var(--font-mono); color: var(--signal); letter-spacing: 0.02em; }
+.hero h1 { font-size: clamp(2.75rem, 8vw, 5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.04; max-width: none; }
 .hero__lede { font-size: clamp(1.125rem, 1.6vw, 1.3125rem); color: var(--bone); line-height: 1.5; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; }
 
@@ -216,19 +216,18 @@ section { padding-block: clamp(72px, 11vw, 140px); }
 .stackgrid dt { font: 500 0.8125rem var(--font-mono); color: var(--signal); margin-bottom: 10px; }
 .stackgrid dd { color: var(--bone); line-height: 1.8; }
 
-/* ===== Contact (drenched) ===== */
-.contact { background: var(--signal); color: var(--on-signal); padding-block: clamp(96px, 16vw, 200px); }
-.contact h2 { font-size: clamp(2.5rem, 7vw, 6rem); font-weight: 800; letter-spacing: -0.035em; max-width: 14ch; }
+/* ===== Contact ===== */
+.contact { background: var(--ink-2); border-block: 1px solid var(--line); padding-block: clamp(72px, 12vw, 140px); }
+.contact h2 { font-size: clamp(2rem, 5vw, 3.75rem); font-weight: 800; letter-spacing: -0.035em; max-width: 18ch; }
 .contact__mail {
-  display: inline-block; margin-top: clamp(32px, 5vw, 56px);
-  font: 800 clamp(1.5rem, 4.4vw, 3.25rem)/1.1 var(--font-display); letter-spacing: -0.02em; word-break: break-word;
-  text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px;
-  transition: text-underline-offset 0.4s var(--ease);
+  display: inline-block; margin-top: clamp(28px, 4vw, 48px); color: var(--signal);
+  font: 700 clamp(1.375rem, 3.6vw, 2.5rem)/1.15 var(--font-display); letter-spacing: -0.02em; word-break: break-word;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px;
+  transition: text-underline-offset 0.4s var(--ease), color 0.2s;
 }
-.contact__mail:hover { text-underline-offset: 14px; }
-.contact__links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 32px; font-weight: 600; }
-.contact__links a { text-underline-offset: 4px; }
-.contact__links span { opacity: 0.8; }
+.contact__mail:hover { text-underline-offset: 14px; color: var(--bone); }
+.contact__links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 28px; font-weight: 500; color: var(--mute); }
+.contact__links a { text-underline-offset: 4px; color: var(--bone); }
 
 .foot { display: flex; justify-content: space-between; gap: 16px; padding-block: 28px; color: var(--mute); font-size: 0.875rem; }
 .foot a { text-decoration: none; }
